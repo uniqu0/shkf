@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MC SHKAFF аудиоархив</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;600;700&family=Unbounded:wght@200;400;700;900&family=Tektur:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  .td-dur {
+    text-align: right;
+    white-space: nowrap;
+    padding: 0 8px;
+  }
+  .td-dur-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+  .download-btn {
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.15s, color 0.15s, transform 0.15s;
+    color: var(--text-dim);
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .download-btn:hover {
+    opacity: 1;
+    color: var(--accent);
+    transform: scale(1.2);
+  }
+  .player-fav-btn {
+    font-size: 18px;
+    opacity: 0.8;
+    transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+    margin-left: 4px;
+    border-color: #3a1a1a !important;
+    color: var(--text) !important;
+  }
+  .player-fav-btn:hover { opacity: 1 !important; border-color: var(--accent) !important; color: var(--accent) !important; }
+  .player-fav-btn.fav-on { opacity: 1; color: var(--accent) !important; border-color: var(--accent) !important; }
+  .pbtn.player-disabled { opacity: 0.2 !important; pointer-events: none !important; cursor: default !important; }
+  .player-pl-btn { transition: opacity 0.15s, color 0.15s, border-color 0.15s; }
+
+  .td-fav {
+    width: 28px;
+    text-align: center;
+    padding: 0 4px;
+  }
+  .fav-btn {
+    cursor: pointer;
+    font-size: 17px;
+    opacity: 0.5;
+    transition: opacity 0.15s, transform 0.15s, color 0.15s, text-shadow 0.15s;
+    user-select: none;
+    display: inline-block;
+    color: var(--text);
+  }
+  .fav-btn.fav-on { opacity: 1; color: var(--accent); text-shadow: 0 0 8px var(--accent-glow); }
+  .fav-btn:hover { opacity: 1 !important; transform: scale(1.2); color: var(--accent) !important; }
+  #sb-fav { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 4px; }
+
+  .td-pl { width: 28px; text-align: center; padding: 0 4px !important; }
+  .td-pl .pl-add-btn {
+    opacity: 1 !important; border: 1px solid var(--border2); padding: 3px 5px;
+    font-size: 13px; font-weight: bold; line-height: 1;
+    transition: border-color 0.1s, color 0.1s, background 0.1s;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; vertical-align: middle; color: var(--text);
+    background: none; cursor: pointer;
+  }
+  .td-pl .pl-add-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(204,26,46,0.07); }
+
+  /* ── VARIABLES ── */
+  :root {
+    --bg:      #050304;
+    --bg2:     #0a0607;
+    --bg3:     #0f090a;
+    --border:  #2a1218;
+    --border2: #3d1a20;
+    --accent:  #cc1a2e;
+    --accent2: #ff2040;
+    --accent-glow: rgba(204,26,46,0.35);
+    --text:    #c8a8ae;
+    --text-dim: #8a6268;
+    --text-bright: #eedcde;
+    --player-h: 110px;
+    --sidebar-w: 270px;
+    --crack: #1a0a0c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: var(--player-h);
+  }
+
+  /* psychedelic organic noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.3 0 0 0 0.3 0 0.05 0 0 0.02 0 0 0.05 0 0.01 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 400px 400px;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: screen;
+    opacity: 0.9;
+  }
+
+  /* deep flesh gradients - static */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 90% 50% at 10% 15%, rgba(110,15,20,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 60% at 90% 75%, rgba(80,8,15,0.22) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 90% at 50% 50%, rgba(40,0,8,0.4) 0%, transparent 65%),
+      radial-gradient(ellipse 30% 30% at 75% 20%, rgba(140,20,30,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse 25% 40% at 20% 80%, rgba(100,10,18,0.12) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* organic veins/sinew decorative layer */
+  .flesh-vein {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.07;
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+  }
+
+  /* ── SIDEBAR RED VEIN LINE ── */
+  /* The ::after pseudo draws on the sidebar itself; section-heads are sticky and
+     overlap it. We compensate with a matching left border on every sb-section-head. */
+  .sidebar::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(160,20,30,0.7) 10%,
+      rgba(200,40,50,0.5) 25%,
+      rgba(160,20,30,0.6) 40%,
+      rgba(140,15,25,0.5) 60%,
+      rgba(180,30,40,0.4) 80%,
+      transparent 100%
+    );
+    animation: vein-flow 5s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 6;
+  }
+  @keyframes vein-flow {
+    0%   { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+  .sb-section-head {
+    padding: 8px 12px 8px 14px;
+    font-family: 'Tektur', sans-serif;
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-left: 2px solid rgba(160,20,30,0.5);
+  }
+
+  /* flesh texture blobs - static atmospheric */
+  .flesh-blob {
+    position: fixed;
+    border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%;
+    pointer-events: none;
+    z-index: 2;
+    mix-blend-mode: screen;
+  }
+  .flesh-blob-1 {
+    width: 340px; height: 240px;
+    background: radial-gradient(ellipse, rgba(120,15,25,0.18) 0%, rgba(80,5,12,0.08) 50%, transparent 70%);
+    top: 20%; right: -60px;
+  }
+  .flesh-blob-2 {
+    width: 260px; height: 320px;
+    background: radial-gradient(ellipse, rgba(100,10,20,0.14) 0%, rgba(60,3,10,0.06) 50%, transparent 70%);
+    bottom: 30%; left: -40px;
+    border-radius: 40% 60% 30% 70% / 60% 40% 70% 30%;
+  }
+  .flesh-blob-3 {
+    width: 180px; height: 180px;
+    background: radial-gradient(ellipse, rgba(150,20,35,0.12) 0%, transparent 70%);
+    top: 60%; right: 20%;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border2);
+    background: linear-gradient(180deg, #0d0508 0%, var(--bg) 100%);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 36px 16px;
+    gap: 20px;
+  }
+
+  .logo-wrap { display: flex; align-items: center; gap: 18px; }
+
+  /* SKULL SVG */
+  .skull-ico {
+    width: 84px;
+    height: 93px;
+    flex-shrink: 0;
+    filter: invert(1) drop-shadow(0 0 8px var(--accent-glow));
+  }
+
+  .logo {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 38px;
+    letter-spacing: 4px;
+    color: var(--text-bright);
+    text-transform: uppercase;
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(204,26,46,0.3), 0 2px 4px rgba(0,0,0,0.8);
+  }
+  .logo-mc {
+    color: var(--accent);
+    font-size: 22px;
+    vertical-align: super;
+    font-weight: 400;
+    letter-spacing: 2px;
+    margin-right: 4px;
+  }
+  .logo-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10px;
+    color: #9a7a80;
+    letter-spacing: 4px;
+    margin-top: 5px;
+    text-transform: uppercase;
+  }
+
+  .hdr-stats {
+    text-align: right;
+    color: var(--text-dim);
+    font-size: 11px;
+    letter-spacing: 2px;
+    line-height: 2;
+  }
+  .hdr-stats .big {
+    font-family: 'Tektur', sans-serif;
+    font-size: 34px;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+    text-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  /* TICKER */
+  .ticker-wrap {
+    background: var(--accent);
+    overflow: hidden;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  .ticker-wrap::before, .ticker-wrap::after {
+    content: '';
+    position: absolute; top: 0; bottom: 0;
+    width: 30px;
+    z-index: 2;
+  }
+  .ticker-wrap::before { left: 0; background: linear-gradient(90deg, var(--accent), transparent); }
+  .ticker-wrap::after  { right: 0; background: linear-gradient(-90deg, var(--accent), transparent); }
+  .ticker {
+    display: flex;
+    white-space: nowrap;
+    animation: tick 38s linear infinite;
+    color: #1a0008;
+    font-family: 'Tektur', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .ticker span { padding: 0 40px; }
+  @keyframes tick { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* ── TOP NAV ── */
+  .top-nav {
+    display: flex;
+    border-bottom: 1px solid var(--border2);
+    background: var(--bg2);
+  }
+  .tnb {
+    padding: 12px 22px;
+    cursor: pointer;
+    font-family: 'Tektur', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-right: 1px solid var(--border);
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .tnb:hover { color: var(--text); background: var(--bg3); }
+  .tnb.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: var(--bg3);
+    text-shadow: 0 0 10px var(--accent-glow);
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    height: calc(100vh - 148px - var(--player-h));
+    position: relative;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    border-right: 1px solid var(--border2);
+    overflow-y: auto;
+    background: var(--bg);
+    position: relative;
+  }
+  .sidebar::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 1px; height: 100%;
+    background: linear-gradient(180deg, var(--accent-glow), transparent 40%, var(--accent-glow) 100%);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .sidebar::-webkit-scrollbar { width: 2px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border2); }
+
+  .sbi {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.1s;
+  }
+  .sbi:hover { background: var(--bg3); color: var(--text-bright); border-left-color: var(--border2); }
+  .sbi.active {
+    border-left-color: var(--accent);
+    color: var(--accent);
+    background: rgba(204,26,46,0.05);
+    text-shadow: 0 0 8px var(--accent-glow);
+  }
+  .sbi .lbl { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.5px; }
+  .sbi .cnt { font-size: 10px; color: var(--text-dim); flex-shrink: 0; font-family: 'Tektur', sans-serif; }
+  .sbi.active .cnt { color: #5a2028; }
+  .sbi.indent { padding-left: 28px; }
+  .sbi.indent .lbl { font-size: 11px; }
+
+  .proj-row {
+    display: flex;
+    align-items: center;
+    padding: 9px 16px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.1s;
+    user-select: none;
+  }
+  .proj-row:hover { background: var(--bg3); color: var(--text-bright); }
+  .proj-row .pname { flex: 1; font-size: 12px; }
+  .proj-row .pcnt { font-size: 10px; color: var(--text-dim); margin-right: 8px; }
+  .proj-row .parr { font-size: 9px; color: var(--text-dim); transition: transform 0.2s; cursor: pointer; padding: 6px 8px; margin: -6px -8px; }
+  .proj-row.open .parr { transform: rotate(90deg); }
+  .alb-list { display: none; }
+  .alb-list.open { display: block; }
+  .alb-toggle {
+    display: flex; align-items: center; padding: 7px 16px; cursor: pointer;
+    user-select: none; border-left: 2px solid transparent; transition: all 0.1s;
+  }
+  .alb-toggle:hover { background: var(--bg3); }
+  .alb-toggle .at-lbl { flex: 1; font-family: 'Tektur', sans-serif; font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); }
+  .alb-toggle .at-arr { font-size: 9px; color: var(--text-dim); transition: transform 0.2s; }
+  .alb-toggle.open .at-arr { transform: rotate(90deg); }
+
+  /* ── CONTENT ── */
+  .content { overflow-y: auto; overflow-x: hidden; background: var(--bg); }
+  .content::-webkit-scrollbar { width: 3px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border2); }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── CONTEXT BAR ── */
+  .ctx-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border2);
+    background: linear-gradient(90deg, var(--bg2), var(--bg));
+    flex-wrap: wrap;
+  }
+  .ctx-cover { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--border2); flex-shrink: 0; }
+  .ctx-cov-ph {
+    width: 44px; height: 44px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .ctx-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--text-bright);
+    text-transform: uppercase;
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ctx-meta { font-size: 11px; color: var(--text-dim); white-space: nowrap; letter-spacing: 1px; }
+  .ctx-btns { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex; gap: 8px; align-items: center;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    background: var(--bg2);
+  }
+  .srch {
+    flex: 1; min-width: 160px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    color: var(--text-bright);
+    padding: 6px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    outline: none;
+    letter-spacing: 1px;
+  }
+  .srch:focus { border-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+  .srch::placeholder { color: var(--text-dim); }
+  .yr-sel {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 6px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+  .fbtn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text-bright);
+    padding: 6px 14px;
+    font-family: 'Tektur', sans-serif;
+    font-size: 9px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .fbtn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+    text-shadow: 0 0 8px var(--accent-glow);
+  }
+  .rcnt { font-size: 10px; color: var(--text-dim); white-space: nowrap; letter-spacing: 1px; font-family: 'Tektur', sans-serif; }
+
+  /* ── TRACK TABLE ── */
+  .ttbl { width: 100%; border-collapse: collapse; }
+  .ttbl th {
+    padding: 8px 14px;
+    text-align: left;
+    font-family: 'Tektur', sans-serif;
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border2);
+    background: var(--bg2);
+    position: sticky;
+    top: 0; z-index: 4;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .tr { border-bottom: 1px solid rgba(42,18,24,0.4); cursor: pointer; transition: background 0.08s; }
+  .tr:hover { background: rgba(15,9,10,0.9); }
+  .tr.now { background: rgba(204,26,46,0.05); }
+  .tr.now td { color: var(--accent); text-shadow: 0 0 6px var(--accent-glow); }
+  .tr td { padding: 8px 14px; vertical-align: middle; }
+
+  .td-n { width: 36px; text-align: right; color: var(--text-dim); font-size: 11px; font-family: 'Tektur', sans-serif; }
+  .num-txt { display: inline; }
+  .pi { display: none; font-size: 9px; color: var(--accent); }
+  .tr.now .num-txt { display: none; }
+  .tr.now .pi { display: inline; }
+
+  .td-cov { width: 34px; padding: 5px 8px !important; }
+  .cov-img { width: 28px; height: 28px; object-fit: cover; display: block; border: 1px solid var(--border2); }
+  .cov-ph {
+    width: 28px; height: 28px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--text-dim);
+  }
+
+  .td-title { color: var(--text-bright); font-size: 13px; max-width: 260px; letter-spacing: 0.3px; }
+  .td-album { color: var(--text-dim); font-size: 11px; max-width: 180px; }
+  .td-year { color: var(--text-dim); font-size: 11px; width: 46px; font-family: 'Tektur', sans-serif; }
+  .td-proj { font-size: 10px; }
+  .ptag {
+    display: inline-block;
+    padding: 2px 6px;
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-family: 'Tektur', sans-serif;
+  }
+  .td-year { color: var(--text-dim); font-size: 11px; width: 46px; font-family: 'Tektur', sans-serif; }
+  .dur-time { color: var(--text-dim); font-size: 11px; font-family: 'Tektur', sans-serif; }
+
+  /* ── ALBUMS GRID ── */
+  .albums-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--bg);
+    padding: 1px;
+  }
+  .alb-card {
+    background: var(--bg2);
+    cursor: pointer;
+    overflow: hidden;
+    transition: background 0.15s;
+    position: relative;
+    z-index: 3;
+  }
+  .alb-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    border: 1px solid transparent;
+    transition: border-color 0.15s;
+    pointer-events: none;
+  }
+  .alb-card:hover { background: var(--bg3); }
+  .alb-card:hover::after { border-color: var(--accent); box-shadow: inset 0 0 20px rgba(204,26,46,0.08); }
+  .alb-cov { width: 100%; aspect-ratio: 1; background: var(--bg); overflow: hidden; }
+  .alb-cov img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; filter: saturate(0.7) contrast(1.1); }
+  .alb-card:hover .alb-cov img { transform: scale(1.06); filter: saturate(1) contrast(1); }
+  .alb-cov-ph {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px;
+    color: var(--border2);
+    background: var(--bg3);
+  }
+  .alb-info { padding: 9px 11px 11px; border-top: 1px solid var(--border2); background: var(--bg2); }
+  .alb-title { font-size: 11px; color: var(--text-bright); margin-bottom: 3px; line-height: 1.3; letter-spacing: 0.3px; }
+  .alb-meta { font-size: 10px; color: var(--text-dim); font-family: 'Tektur', sans-serif; }
+
+  /* ── ABOUT ── */
+  .about-wrap { display: grid; grid-template-columns: 1fr 300px; }
+  .about-text {
+    padding: 36px 40px;
+    border-right: 1px solid var(--border2);
+    position: relative;
+  }
+  .about-text::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0.4;
+  }
+  .about-text h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-bright);
+    margin-bottom: 20px;
+  }
+  .about-text h2 .skull-inline { font-size: 18px; margin-right: 10px; opacity: 0.7; }
+  .about-text p { line-height: 1.9; color: var(--text); margin-bottom: 14px; max-width: 560px; font-size: 14px; }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border2);
+    margin-top: 28px;
+    max-width: 360px;
+  }
+  .stat-box { background: var(--bg2); padding: 14px; }
+  .stat-box .snum {
+    font-family: 'Tektur', sans-serif;
+    font-size: 36px;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+    text-shadow: 0 0 20px var(--accent-glow);
+  }
+  .stat-box .slbl { font-family: 'Tektur', sans-serif; font-size: 8px; color: var(--text-dim); letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; }
+  .about-photos { padding: 0; display: flex; flex-direction: column; gap: 0; overflow-y: auto; max-height: calc(100vh - 200px); }
+  .about-photos img { width: 100%; display: block; border-bottom: 1px solid var(--border2); filter: grayscale(30%) contrast(1.15) sepia(20%); transition: filter 0.3s; }
+  .about-photos img:hover { filter: grayscale(0%) contrast(1.05) sepia(0%); }
+  .photo-ph {
+    width: 100%; height: 180px;
+    background: var(--bg3);
+    border: 1px dashed var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim);
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    font-family: 'Tektur', sans-serif;
+    flex-direction: column; gap: 8px;
+  }
+
+  .social-links { display: flex; flex-direction: column; gap: 1px; margin-top: 28px; max-width: 360px; background: var(--border2); }
+  .social-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px;
+    background: var(--bg2);
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    transition: all 0.12s;
+    border-left: 2px solid transparent;
+    overflow: hidden;
+    font-family: 'Tektur', sans-serif;
+  }
+  .social-link:hover { background: var(--bg3); color: var(--accent); border-left-color: var(--accent); text-shadow: 0 0 8px var(--accent-glow); }
+  .social-link .sl-icon { font-size: 14px; flex-shrink: 0; }
+  .social-link .sl-name { flex: 1; }
+  .social-link .sl-arr { font-size: 9px; color: var(--text-dim); }
+  .social-link:hover .sl-arr { color: var(--accent); }
+
+  /* ── PLAYER ── */
+  .player {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: var(--player-h);
+    background: linear-gradient(180deg, #0a0607 0%, #070305 100%);
+    border-top: 1px solid var(--border2);
+    display: grid;
+    grid-template-columns: 300px 1fr 300px;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+    z-index: 1000;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .player::before {
+    content: '';
+    position: absolute; top: -1px; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.4;
+  }
+
+  .now-playing { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+  .now-cov { width: 56px; height: 56px; flex-shrink: 0; object-fit: cover; border: 1px solid var(--border2); display: block; }
+  .now-cov-ph {
+    width: 56px; height: 56px; flex-shrink: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    font-size: 22px;
+  }
+  .now-title { font-size: 13px; color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; letter-spacing: 0.3px; }
+  .now-meta { font-size: 10px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Tektur', sans-serif; letter-spacing: 1px; }
+
+  .p-center { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .p-btns { display: flex; align-items: center; gap: 5px; }
+  .pbtn-gap { width: 18px; flex-shrink: 0; }
+  .pbtn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+    width: 36px; height: 36px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    transition: all 0.12s;
+  }
+  .pbtn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+  .pbtn.on { border-color: var(--accent); color: var(--accent); background: rgba(204,26,46,0.06); }
+  .pbtn.big { width: 48px; height: 48px; font-size: 13px; border-color: var(--border2); }
+  .pbtn.big:hover { background: rgba(204,26,46,0.1); box-shadow: 0 0 14px var(--accent-glow); }
+
+  .prog-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .ptime { font-family: 'Tektur', monospace; font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+  .prog-bar { flex: 1; height: 2px; background: var(--border2); cursor: pointer; position: relative; }
+  .prog-bar::after { content: ''; position: absolute; top: -8px; bottom: -8px; left: 0; right: 0; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0%; pointer-events: none; box-shadow: 0 0 6px var(--accent-glow); }
+
+  .p-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .vol-wrap { display: flex; align-items: center; gap: 7px; }
+  .vol-ico { font-size: 11px; color: var(--text-dim); cursor: pointer; }
+  .vol-ico:hover { color: var(--text); }
+  input[type=range].vol { -webkit-appearance: none; appearance: none; width: 80px; height: 2px; background: var(--border2); outline: none; cursor: pointer; }
+  input[type=range].vol::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: var(--accent); cursor: pointer; box-shadow: 0 0 6px var(--accent-glow); }
+  input[type=range].vol::-moz-range-thumb { width: 10px; height: 10px; background: var(--accent); border: none; }
+
+  /* ── MISC ── */
+  .loading { padding: 50px; text-align: center; color: var(--text-dim); font-family: 'Tektur', sans-serif; letter-spacing: 2px; text-transform: uppercase; font-size: 11px; }
+  .loading::after { content: ''; animation: ldots 1.2s steps(3,end) infinite; }
+  @keyframes ldots { 0%,100%{content:''} 33%{content:'.'} 66%{content:'..'} }
+
+  .empty { padding: 50px; text-align: center; color: var(--text-dim); font-size: 12px; letter-spacing: 1px; }
+  .empty .ebig { font-family: 'Tektur', sans-serif; font-size: 52px; color: var(--border2); display: block; margin-bottom: 12px; text-shadow: 0 0 20px var(--accent-glow); }
+  @keyframes fi { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+  .fi { animation: fi 0.22s ease forwards; }
+
+  /* ── HAMBURGER ── */
+  .hamburger { display: none; flex-direction: column; justify-content: center; gap: 5px; background: none; border: none; cursor: pointer; padding: 0 14px; height: 100%; align-self: stretch; }
+  @media(max-width:760px) { .sidebar-favicon { display: flex !important; } }
+  .sidebar-favicon {
+    display: none;
+    width: 100%;
+    height: calc(280px * 832 / 1024);
+    min-height: calc(280px * 832 / 1024);
+    max-height: calc(280px * 832 / 1024);
+    overflow: hidden;
+    border-bottom: 1px solid var(--border2);
+    flex-shrink: 0;
+  }
+  .sidebar-favicon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    mix-blend-mode: lighten;
+  }
+  .hamburger span { display: block; width: 20px; height: 2px; background: var(--text); transition: all 0.2s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 1100;
+    background: rgba(0,0,0,0.6);
+  }
+  .sidebar-overlay.open { display: block; }
+
+  /* ── MOBILE ── */
+  @media(max-width:760px) {
+    .layout { grid-template-columns: 1fr; height: auto; min-height: calc(100vh - 148px - 170px); }
+    .sidebar {
+      position: fixed; left: 0; bottom: 0; width: 280px;
+      top: 0;
+      transform: translateX(-100%); transition: transform 0.25s ease;
+      z-index: 1200; border-right: 1px solid var(--border2);
+      height: 100% !important; overflow-y: auto;
+      padding-top: 0;
+      scrollbar-width: none;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      will-change: transform;
+      background: var(--bg) !important;
+      isolation: isolate;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .hamburger { display: flex; border-right: 1px solid var(--border); padding: 12px 16px; }
+    .player { grid-template-columns: 1fr; height: auto; padding: 12px 14px; gap: 8px; --player-h: 170px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    .p-right { justify-content: center; }
+    .vol-wrap { display: none; }
+    .p-btns { display: grid; grid-template-columns: 1fr 44px 44px 60px 44px 44px 1fr; align-items: center; width: 100%; gap: 0; }
+    .p-btns #btn-pl-add { grid-column: 1; justify-self: start; }
+    .p-btns #btn-shuf   { grid-column: 2; }
+    .p-btns #btn-prev   { grid-column: 3; }
+    .p-btns #btn-play   { grid-column: 4; justify-self: center; }
+    .p-btns #btn-next   { grid-column: 5; }
+    .p-btns #btn-rep    { grid-column: 6; }
+    .p-btns #btn-fav    { grid-column: 7; justify-self: end; }
+    .p-btns .pbtn-gap   { display: none; }
+    .pbtn { width: 44px !important; height: 44px !important; font-size: 14px !important; }
+    .pbtn.big { width: 56px !important; height: 56px !important; border-color: #3a1a1a !important; }
+    .about-wrap { grid-template-columns: 1fr; }
+    .about-photos { max-height: none; overflow-y: visible; padding-bottom: 20px; }
+    .logo { font-size: 26px; }
+    .skull-ico { width: 36px; height: 40px; }
+    .header-top { padding: 14px 18px; }
+
+    .mob-track-list { width: 100%; }
+    .mob-tr {
+      display: grid; grid-template-columns: 34px 1fr 36px;
+      align-items: center; padding: 8px 12px; gap: 0 10px;
+      border-bottom: 1px solid rgba(42,18,24,0.6); cursor: pointer; transition: background 0.08s;
+    }
+    .mob-tr:hover { background: var(--bg3); }
+    .mob-tr.now { background: rgba(204,26,46,0.04); }
+    .mob-tr.now .mob-title { color: var(--accent); }
+    .mob-tr.now .mob-cov { border-left: 2px solid var(--accent); }
+    .mob-cov { width: 34px; flex-shrink: 0; }
+    .mob-cov .cov-img { width: 28px; height: 28px; object-fit: cover; display: block; border: 1px solid var(--border2); }
+    .mob-cov .cov-ph { width: 28px; height: 28px; background: var(--bg3); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-dim); }
+    .mob-info { min-width: 0; overflow: hidden; }
+    .mob-title { font-size: 13px; color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mob-sub { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; font-family: 'Tektur', sans-serif; }
+    .mob-fav { width: 36px; display: flex; align-items: center; justify-content: center; }
+    .mob-fav .fav-btn { font-size: 18px; opacity: 0.3; }
+    .mob-fav .fav-btn.fav-on { opacity: 1; color: var(--accent); }
+  }
+
+  /* ── CONFIRM MODAL ── */
+  .confirm-overlay { display: none; position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    padding: 28px 32px; min-width: 280px; max-width: 380px; width: 90%;
+    font-family: 'Rajdhani', sans-serif;
+    box-shadow: 0 0 40px rgba(204,26,46,0.15);
+  }
+  .confirm-title { font-family: 'Tektur', sans-serif; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: #666; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .confirm-msg { font-size: 14px; color: #e0c0c4; line-height: 1.6; margin-bottom: 22px; }
+  .confirm-btns { display: flex; gap: 8px; }
+  .confirm-btn { flex: 1; background: transparent; border: 1px solid var(--border2); color: var(--text-bright); padding: 10px; font-family: 'Tektur', sans-serif; font-size: 9px; letter-spacing: 2px; cursor: pointer; text-transform: uppercase; transition: all 0.15s; }
+  .confirm-btn:hover { border-color: #888; color: #fff; }
+  .confirm-yes { border-color: #6a0010; color: #cc2030; }
+  .confirm-yes:hover { background: rgba(180,0,20,0.12); border-color: var(--accent); color: #ff4050; }
+  .confirm-yes.green { border-color: #1a4a1a; color: #4a9a4a; }
+  .confirm-yes.green:hover { background: rgba(0,140,0,0.1); border-color: #4a9a4a; }
+  .confirm-no { border-color: var(--border2); color: var(--text-bright); }
+  .confirm-no:hover { border-color: #666; color: #fff; }
+
+  /* ── DELETE BTN ── */
+  .pl-del-btn { background: none; border: 1px solid #6a1020; color: #cc2030; cursor: pointer; padding: 6px 8px; transition: all 0.15s; flex-shrink: 0; line-height: 1; min-width: 34px; min-height: 34px; display: flex; align-items: center; justify-content: center; }
+  .pl-del-btn:hover { border-color: var(--accent); color: var(--accent2); background: rgba(200,0,20,0.12); }
+
+  @media (max-width: 520px) {
+    .ctx-btns { flex-wrap: wrap !important; gap: 5px !important; width: 100%; }
+    .ctx-btns .fbtn, .ctx-btns .pl-share-btn { flex: 1 1 auto !important; font-size: 10px !important; padding: 11px 6px !important; min-height: 42px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; white-space: nowrap !important; }
+  }
+
+  /* ── PLAYLIST BUTTONS ── */
+  .sb-pl-nav-btn { background: transparent; border: 1px solid #444; color: var(--text-bright); padding: 8px 12px; font-family: 'Tektur', sans-serif; font-size: 8px; letter-spacing: 2px; cursor: pointer; text-transform: uppercase; white-space: nowrap; transition: all 0.15s; line-height: 1; flex: 1; display: flex; align-items: center; justify-content: center; }
+  .sb-pl-nav-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 6px var(--accent-glow); }
+  .sb-pl-create-btn { background: transparent; border: 1px solid #2a1218; color: var(--text-dim); padding: 8px 12px; font-family: 'Tektur', sans-serif; font-size: 8px; letter-spacing: 1px; cursor: pointer; text-transform: uppercase; white-space: nowrap; transition: all 0.15s; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .sb-pl-create-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .pl-share-btn { background: transparent; border: 1px solid var(--border2); color: var(--text-bright); padding: 6px 12px; font-family: 'Tektur', sans-serif; font-size: 9px; letter-spacing: 2px; cursor: pointer; text-transform: uppercase; white-space: nowrap; transition: color 0.15s, border-color 0.15s, box-shadow 0.15s; width: 130px; min-width: 130px; max-width: 130px; text-align: center; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
+  .pl-share-btn:hover { border-color: #888; color: #fff; box-shadow: 0 0 6px rgba(255,255,255,0.12); }
+  .pl-share-btn.copied { border-color: var(--accent); color: var(--accent); }
+
+  /* ── PLAYLISTS MODAL ── */
+  .pl-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+  .pl-modal-overlay.open { display: flex; }
+  .pl-modal { background: var(--bg2); border: 1px solid var(--border2); width: 100%; max-width: 480px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(204,26,46,0.15); }
+  .pl-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border2); }
+  .pl-modal-title { font-family: 'Unbounded', sans-serif; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-bright); }
+  .pl-modal-close { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 18px; padding: 0 4px; line-height: 1; }
+  .pl-modal-close:hover { color: var(--accent); }
+  .pl-modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+  .pl-input-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .pl-input { flex: 1; min-width: 160px; background: var(--bg); border: 1px solid var(--border2); color: var(--text-bright); padding: 7px 10px; font-family: 'Rajdhani', sans-serif; font-size: 13px; outline: none; }
+  .pl-input:focus { border-color: var(--accent); box-shadow: 0 0 6px var(--accent-glow); }
+  .pl-input::placeholder { color: var(--text-dim); }
+  .pl-input-row .fbtn { padding: 7px 14px; white-space: nowrap; }
+  .pl-list { display: flex; flex-direction: column; gap: 1px; }
+  .pl-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--bg3); cursor: pointer; border-left: 2px solid transparent; transition: all 0.1s; }
+  .pl-item:hover { border-left-color: var(--border2); }
+  .pl-item.active-pl { border-left-color: var(--accent); color: var(--accent); }
+  .pl-item-name { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pl-item-cnt { font-size: 10px; color: var(--text-dim); flex-shrink: 0; font-family: 'Tektur', sans-serif; }
+  .pl-item-del { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; padding: 0 4px; opacity: 0.4; transition: opacity 0.1s; }
+  .pl-item:hover .pl-item-del { opacity: 0.7; }
+  .pl-item-del:hover { opacity: 1 !important; color: var(--accent); }
+  .pl-empty { font-size: 11px; color: var(--text-dim); text-align: center; padding: 20px 0; font-family: 'Tektur', sans-serif; letter-spacing: 1px; }
+
+  #sb-playlists .sbi { border-left: 2px solid transparent; }
+  #sb-playlists .sbi.active { border-left-color: var(--accent); color: var(--accent); background: rgba(204,26,46,0.04); }
+  .pl-full-list { width: 100%; }
+  .pl-full-item { gap: 12px !important; padding: 10px 18px !important; }
+
+  /* ── SKULL DECORATIVE SVG ── */
+  .skull-svg-bg {
+    position: fixed;
+    bottom: calc(var(--player-h) + 20px);
+    right: -30px;
+    width: 220px;
+    height: 220px;
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<!-- Flesh blobs - organic psychedelic atmosphere -->
+<div class="flesh-blob flesh-blob-1"></div>
+<div class="flesh-blob flesh-blob-2"></div>
+<div class="flesh-blob flesh-blob-3"></div>
+
+<!-- SVG veins decorative -->
+<svg class="flesh-vein" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="vein-blur"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <!-- left side veins -->
+  <path d="M-10 100 C40 150 20 220 60 280 C90 330 50 390 80 450 C110 510 70 570 100 640 C130 710 90 780 120 850" stroke="#8b1020" stroke-width="1.5" fill="none" opacity="0.6" filter="url(#vein-blur)"/>
+  <path d="M0 200 C30 240 15 300 45 360 C70 410 35 470 60 530" stroke="#6b0818" stroke-width="0.8" fill="none" opacity="0.4" filter="url(#vein-blur)"/>
+  <path d="M-5 350 C50 380 30 440 70 490 C100 530 60 600 90 660 C115 710 80 770 110 830" stroke="#7a0f1e" stroke-width="1.2" fill="none" opacity="0.5" filter="url(#vein-blur)"/>
+  <!-- right side veins -->
+  <path d="M1450 80 C1390 140 1410 210 1370 270 C1340 320 1380 380 1350 440 C1320 500 1360 560 1330 630" stroke="#8b1020" stroke-width="1.5" fill="none" opacity="0.5" filter="url(#vein-blur)"/>
+  <path d="M1445 300 C1400 340 1420 400 1380 450 C1350 490 1390 550 1360 610" stroke="#6b0818" stroke-width="0.8" fill="none" opacity="0.35" filter="url(#vein-blur)"/>
+  <!-- top veins -->
+  <path d="M200 -5 C240 30 300 15 350 50 C390 80 460 40 520 70" stroke="#7a0f1e" stroke-width="1" fill="none" opacity="0.4" filter="url(#vein-blur)"/>
+  <path d="M800 -5 C830 25 890 10 940 45 C980 70 1040 35 1100 60" stroke="#8b1020" stroke-width="1" fill="none" opacity="0.35" filter="url(#vein-blur)"/>
+  <!-- branching capillaries -->
+  <path d="M60 280 C80 260 100 270 115 255" stroke="#7a0f1e" stroke-width="0.6" fill="none" opacity="0.5" filter="url(#vein-blur)"/>
+  <path d="M80 450 C100 430 120 440 135 425" stroke="#6b0818" stroke-width="0.5" fill="none" opacity="0.4" filter="url(#vein-blur)"/>
+  <path d="M1370 270 C1350 250 1330 260 1315 245" stroke="#7a0f1e" stroke-width="0.6" fill="none" opacity="0.4" filter="url(#vein-blur)"/>
+</svg>
+
+<!-- Decorative background skull -->
+<svg class="skull-svg-bg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="50" cy="44" rx="36" ry="38" fill="#cc1a2e"/>
+  <ellipse cx="36" cy="46" rx="11" ry="13" fill="#050304"/>
+  <ellipse cx="64" cy="46" rx="11" ry="13" fill="#050304"/>
+  <path d="M30 68 Q35 60 42 65 L42 78 Q35 80 30 74 Z" fill="#050304"/>
+  <path d="M70 68 Q65 60 58 65 L58 78 Q65 80 70 74 Z" fill="#050304"/>
+  <rect x="42" y="65" width="16" height="14" rx="2" fill="#050304"/>
+  <line x1="50" y1="65" x2="50" y2="79" stroke="#cc1a2e" stroke-width="1"/>
+  <line x1="42" y1="72" x2="58" y2="72" stroke="#cc1a2e" stroke-width="1"/>
+  <path d="M44 20 Q50 8 56 20" stroke="#cc1a2e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>
+
+<header>
+  <div class="header-top">
+    <div class="logo-wrap">
+      <!-- 
+        Логотип: файл skull.svg из папки проекта
+      -->
+      <img class="skull-ico" src="skull.svg" alt="skull">
+      <div>
+        <a href="/" style="text-decoration:none">
+          <div class="logo"><span class="logo-mc">MC</span>SHKAFF</div>
+        </a>
+        <div class="logo-sub">аудиоархив // mc shkaff discography</div>
+      </div>
+    </div>
+    <div class="hdr-stats">
+      <span class="big" id="hdr-count">—</span>
+      треков
+    </div>
+  </div>
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span>☠ MC SHKAFF &nbsp;·&nbsp; АУДИОАРХИВ &nbsp;·&nbsp; MC SHKAFF &nbsp;·&nbsp; DISCOGRAPHY &nbsp;·&nbsp; АРХИВ &nbsp;·&nbsp; ☠ &nbsp;·&nbsp;</span>
+      <span>☠ MC SHKAFF &nbsp;·&nbsp; АУДИОАРХИВ &nbsp;·&nbsp; MC SHKAFF &nbsp;·&nbsp; DISCOGRAPHY &nbsp;·&nbsp; АРХИВ &nbsp;·&nbsp; ☠ &nbsp;·&nbsp;</span>
+    </div>
+  </div>
+</header>
+
+<div class="top-nav">
+  <button class="hamburger" id="btn-hamburger" onclick="toggleMobileSidebar()" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="tnb active" data-view="tracks">ТРЕКИ</div>
+  <div class="tnb" data-view="albums">АЛЬБОМЫ</div>
+  <div class="tnb" data-view="about">ОБ МС ШКАФЕ</div>
+</div>
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<div class="layout">
+
+
+  <aside class="sidebar">
+    <div class="sidebar-favicon">
+      <img src="graffiti.webp" alt="MC Shkaff">
+    </div>
+
+    <!-- FAVORITES -->
+    <div class="sbi" id="sb-fav" onclick="selectFavorites(this)">
+      <span class="lbl">⭐ Избранное</span>
+      <span class="cnt" id="cnt-fav">0</span>
+    </div>
+
+    <!-- PLAYLISTS SIDEBAR -->
+    <div class="sb-section-head" style="margin-bottom:0;margin-top:4px;gap:6px">
+      <button class="sb-pl-nav-btn" onclick="scope={type:'pl-list'};renderPlListView();activateView('playlists')" title="Открыть плейлисты">◈ Плейлисты</button>
+      <button class="sb-pl-create-btn" onclick="openPlModal()" title="Создать плейлист">+ создать</button>
+    </div>
+
+    <!-- ALL -->
+    <div class="sb-section-head"><span>Всё</span></div>
+    <div class="sbi active" id="sb-all" onclick="selectScope('all',null,null,this)">
+      <span class="lbl">Все треки</span>
+      <span class="cnt" id="cnt-all">—</span>
+    </div>
+
+    <!-- MAIN -->
+    <div class="sb-section-head" style="margin-top:6px"><span>MC Shkaff</span></div>
+    <div id="sb-main"></div>
+  </aside>
+
+  <div class="content">
+
+    <!-- TRACKS VIEW -->
+    <div class="view active" id="view-tracks">
+      <div class="ctx-bar">
+        <div class="ctx-cov-ph" id="ctx-cov">☠</div>
+        <div style="flex:1;min-width:0">
+          <div class="ctx-title" id="ctx-title">Все проекты</div>
+          <div class="ctx-meta" id="ctx-meta">—</div>
+        </div>
+        <div class="ctx-btns">
+          <button class="fbtn" onclick="playAll()">▶ PLAY ALL</button>
+          <button class="fbtn" onclick="shuffleAll()">⇄ SHUFFLE</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input class="srch" id="srch" type="text" placeholder="поиск...">
+        <select class="yr-sel" id="yr-sel"><option value="">все годы</option></select>
+        <span class="rcnt" id="rcnt"></span>
+      </div>
+      <div id="track-list"><div class="loading">загрузка архива</div></div>
+    </div>
+
+    <!-- ALBUMS VIEW -->
+    <div class="view" id="view-albums" style="background:var(--bg);min-height:100%">
+      <div id="albums-wrap"><div class="loading">загрузка</div></div>
+    </div>
+
+    <!-- ABOUT VIEW -->
+    <div class="view" id="view-about">
+      <div class="about-wrap">
+        <div class="about-text">
+          <h2><span class="skull-inline">☠</span> Об мс шкафе</h2>
+          <div id="about-body">
+            <p>MC Shkaff - музыкальный проект.</p>
+            <p>Редактируй поле <code style="color:var(--accent);font-size:12px">about.text</code> в tracks.json, чтобы добавить биографию.</p>
+          </div>
+          <div class="about-stats">
+            <div class="stat-box"><span class="snum" id="s-tr">—</span><div class="slbl">треков</div></div>
+            <div class="stat-box"><span class="snum" id="s-al">—</span><div class="slbl">альбомов</div></div>
+          </div>
+          <div class="social-links" style="margin-top:28px">
+            <a class="social-link" href="#" target="_blank"><span class="sl-icon">✈</span><span class="sl-name">Telegram</span><span class="sl-arr">→</span></a>
+            <a class="social-link" href="#" target="_blank"><span class="sl-icon">▶</span><span class="sl-name">YouTube</span><span class="sl-arr">→</span></a>
+            <a class="social-link" href="#" target="_blank"><span class="sl-icon">◎</span><span class="sl-name">Spotify</span><span class="sl-arr">→</span></a>
+            <a class="social-link" href="#" target="_blank"><span class="sl-icon">☁</span><span class="sl-name">SoundCloud</span><span class="sl-arr">→</span></a>
+            <a class="social-link" href="#" target="_blank"><span class="sl-icon">◈</span><span class="sl-name">VKontakte</span><span class="sl-arr">→</span></a>
+          </div>
+        </div>
+        <div class="about-photos" id="about-photos">
+          <img src="https://i.scdn.co/image/ab676161000051740626342e82eb51226ecbb276" alt="MC Shkaff" style="width:100%;display:block;border-bottom:1px solid var(--border2);filter:grayscale(30%) contrast(1.15) sepia(20%);transition:filter 0.3s;" onmouseover="this.style.filter='grayscale(0%) contrast(1.05) sepia(0%)'" onmouseout="this.style.filter='grayscale(30%) contrast(1.15) sepia(20%)'">
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAYLISTS VIEW -->
+    <div class="view" id="view-playlists">
+      <div class="ctx-bar" id="pl-ctx-bar">
+        <div class="ctx-cov-ph">◈</div>
+        <div style="flex:1;min-width:0">
+          <div class="ctx-title" id="pl-ctx-title">Плейлисты</div>
+          <div class="ctx-meta" id="pl-ctx-meta">выберите плейлист</div>
+        </div>
+        <div class="ctx-btns" id="pl-ctx-btns"></div>
+      </div>
+      <div id="pl-track-list"><div class="empty"><span class="ebig">◈</span>выберите плейлист слева</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="confirm-overlay" id="confirm-modal">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Подтверждение</div>
+    <div class="confirm-msg" id="confirm-msg"></div>
+    <div class="confirm-btns">
+      <button class="confirm-btn confirm-yes" id="confirm-yes">УДАЛИТЬ</button>
+      <button class="confirm-btn confirm-no" id="confirm-no">ОСТАВИТЬ</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYLIST MODAL -->
+<div class="pl-modal-overlay" id="pl-modal">
+  <div class="pl-modal">
+    <div class="pl-modal-head">
+      <div class="pl-modal-title">Плейлисты</div>
+      <button class="pl-modal-close" onclick="closePlModal()">✕</button>
+    </div>
+    <div class="pl-modal-body">
+      <div class="pl-input-row">
+        <input class="pl-input" id="pl-name-input" placeholder="название плейлиста..." maxlength="60" oninput="updatePlCreateBtn()">
+        <button class="fbtn" id="btn-pl-create" onclick="createPlaylist()" style="opacity:0.35;pointer-events:none">+ создать</button>
+      </div>
+      <div class="pl-list" id="pl-modal-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div class="player">
+  <div class="now-playing">
+    <div class="now-cov-ph" id="now-cov">☠</div>
+    <div style="flex:1;min-width:0">
+      <div class="now-title" id="now-title">трек не выбран</div>
+      <div class="now-meta" id="now-meta">—</div>
+    </div>
+  </div>
+  <div class="p-center">
+    <div class="p-btns">
+      <button class="pbtn player-pl-btn player-disabled" id="btn-pl-add" title="В плейлист">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <div class="pbtn-gap"></div>
+      <button class="pbtn" id="btn-shuf" title="Перемешать">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+      </button>
+      <button class="pbtn player-disabled" id="btn-prev" title="Предыдущий">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+      </button>
+      <button class="pbtn big player-disabled" id="btn-play" title="Воспроизвести">
+        <svg id="ico-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <svg id="ico-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <button class="pbtn player-disabled" id="btn-next" title="Следующий">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+      </button>
+      <button class="pbtn" id="btn-rep" title="Повтор">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+      <div class="pbtn-gap"></div>
+      <button class="pbtn player-fav-btn player-disabled" id="btn-fav" title="В избранное">
+        <svg id="ico-fav-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg id="ico-fav-on" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="square" style="display:none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+    </div>
+    <div class="prog-row">
+      <span class="ptime" id="t-cur">0:00</span>
+      <div class="prog-bar" id="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+      <span class="ptime" id="t-tot">0:00</span>
+    </div>
+  </div>
+  <div class="p-right">
+    <div class="vol-wrap">
+      <span class="vol-ico" id="vol-ico">
+        <svg id="ico-vol-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <svg id="ico-vol-off" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </span>
+      <input type="range" class="vol" id="vol" min="0" max="1" step="0.02" value="0.8">
+    </div>
+  </div>
+</div>
+
+<audio id="aud" preload="none"></audio>
+
+<script>
+// ── STUB DATA (57 tracks placeholder) ──
+const STUB_DATA = {
+  about: {
+    text: '<p>MC Shkaff — музыкальный проект. Мрак, текстуры, слова. Редактируй поле <code style="color:#cc1a2e">about.text</code> в tracks.json.</p>'
+  },
+  projects: [
+    {
+      id: 'shkaff',
+      name: 'MC Shkaff',
+      tracks: Array.from({length: 57}, (_, i) => ({
+        title: `Трек ${i+1}`,
+        album: i < 12 ? 'Альбом I' : i < 24 ? 'Альбом II' : i < 36 ? 'Альбом III' : i < 48 ? 'Альбом IV' : 'Синглы',
+        year: 2018 + Math.floor(i / 10),
+        url: `stub_track_${i}`,
+        cover: null,
+        duration: 120 + Math.floor(Math.random() * 180)
+      }))
+    }
+  ]
+};
+
+const TRACKS_URL = './tracks.json';
+
+let DATA = {}, allTracks = [], projects = [];
+let mainProj = null, sideProjs = [];
+let scope = { type: 'all' };
+let scopeTracks = [], filteredTracks = [];
+let queue = [], qIdx = -1;
+let isShuffle = false, isRepeat = false;
+const aud = document.getElementById('aud');
+
+// ── LOAD ──
+async function load() {
+  try {
+    const r = await fetch(TRACKS_URL + '?v=' + Date.now());
+    if (!r.ok) throw new Error('no file');
+    DATA = await r.json();
+  } catch(e) {
+    DATA = STUB_DATA;
+  }
+  projects = DATA.projects || [];
+  allTracks = [];
+  projects.forEach(p => (p.tracks||[]).forEach(t => allTracks.push({...t, _pid:p.id, _pname:p.name})));
+  mainProj = projects[0] || null;
+  sideProjs = projects.slice(1);
+  buildSidebar();
+  selectScope('all', null, null, document.getElementById('sb-all'));
+  renderAlbums();
+  renderAbout();
+  populateYears();
+  document.getElementById('hdr-count').textContent = allTracks.length;
+  document.getElementById('cnt-all').textContent = allTracks.length;
+  document.getElementById('cnt-fav').textContent = favSet.size || '0';
+  renderSbPlaylists();
+  await checkPlFromUrl();
+}
+
+// ── SIDEBAR ──
+function buildSidebar() {
+  const mainEl = document.getElementById('sb-main');
+  mainEl.innerHTML = '';
+  if (mainProj) {
+    const mTracks = mainProj.tracks || [];
+
+    // "All tracks" item for main project
+    const allItem = mkSbi(mainProj.name, mTracks.length, false,
+      el => selectScope('project', mainProj.id, null, el));
+    mainEl.appendChild(allItem);
+
+    // Detect singles: tracks whose album name looks like singles
+    const singlesKeywords = ['синглы', 'sингл', 'single', 'singles'];
+    const isSinglesAlbum = name => singlesKeywords.some(kw => (name||'').toLowerCase() === kw);
+    const albumTracks = mTracks.filter(t => !isSinglesAlbum(t.album||''));
+    const singleTracks = mTracks.filter(t => isSinglesAlbum(t.album||''));
+    const singlesAlbumName = singleTracks.length > 0 ? (singleTracks[0].album || 'Синглы') : 'Синглы';
+
+    // ── Albums section ──
+    const albumNames = uniqueAlbums(albumTracks);
+    if (albumNames.length > 0) {
+      const togRow = document.createElement('div');
+      togRow.className = 'alb-toggle';
+      togRow.innerHTML = '<span class="at-lbl">альбомы</span><span class="at-arr">▶</span>';
+      const albList = document.createElement('div');
+      albList.className = 'alb-list';
+      albumNames.forEach(aName => {
+        const aTracks = albumTracks.filter(t => (t.album||'без альбома') === aName);
+        const item = mkSbi(aName, aTracks.length, true,
+          el => selectScope('album', mainProj.id, aName, el));
+        albList.appendChild(item);
+      });
+      togRow.onclick = () => { togRow.classList.toggle('open'); albList.classList.toggle('open'); };
+      mainEl.appendChild(togRow);
+      mainEl.appendChild(albList);
+    }
+
+    // ── Singles section ──
+    if (singleTracks.length > 0) {
+      const singTogRow = document.createElement('div');
+      singTogRow.className = 'alb-toggle';
+      singTogRow.innerHTML = '<span class="at-lbl">синглы</span><span class="at-arr">▶</span>';
+      const singList = document.createElement('div');
+      singList.className = 'alb-list';
+      const singAllItem = mkSbi('все синглы', singleTracks.length, true,
+        el => selectScope('album', mainProj.id, singlesAlbumName, el));
+      singList.appendChild(singAllItem);
+      singTogRow.onclick = () => { singTogRow.classList.toggle('open'); singList.classList.toggle('open'); };
+      mainEl.appendChild(singTogRow);
+      mainEl.appendChild(singList);
+    }
+  }
+}
+
+function mkSbi(label, count, indent, handler) {
+  const el = document.createElement('div');
+  el.className = 'sbi' + (indent ? ' indent' : '');
+  el.innerHTML = `<span class="lbl">${esc(label)}</span><span class="cnt">${count}</span>`;
+  el.onclick = () => handler(el);
+  return el;
+}
+function uniqueAlbums(tracks) {
+  const seen = new Set(), out = [];
+  tracks.forEach(t => { const n = t.album||'без альбома'; if (!seen.has(n)) { seen.add(n); out.push(n); } });
+  return out;
+}
+function deactivateAll() { document.querySelectorAll('.sbi').forEach(x => x.classList.remove('active')); }
+
+// ── SCOPE ──
+function resetFilters() { document.getElementById('srch').value = ''; document.getElementById('yr-sel').value = ''; }
+
+function selectScope(type, pid, albumName, el) {
+  const prevPid = scope?.pid || null;
+  scope = { type, pid, albumName, _prevPid: type === 'album' ? prevPid : null };
+  resetFilters(); deactivateAll();
+  if (el) el.classList.add('active');
+  if (type === 'all') scopeTracks = allTracks;
+  else if (type === 'project') scopeTracks = allTracks.filter(t => t._pid === pid);
+  else if (type === 'album') scopeTracks = allTracks.filter(t => t._pid === pid && (t.album||'без альбома') === albumName);
+  const title = type === 'all' ? 'Все проекты' : type === 'album' ? albumName : (projects.find(x=>x.id===pid)?.name || pid);
+  const cover = scopeTracks.find(t=>t.cover)?.cover || null;
+  setCtxBar(title, scopeTracks.length, cover);
+  applyFilters();
+  activateView('tracks');
+}
+
+function setCtxBar(title, count, cover) {
+  document.getElementById('ctx-title').textContent = title;
+  document.getElementById('ctx-meta').textContent = count + ' треков';
+  const el = document.getElementById('ctx-cov');
+  if (cover) {
+    const img = document.createElement('img'); img.className='ctx-cover'; img.id='ctx-cov'; img.src=cover; img.alt='';
+    el.replaceWith(img);
+  } else {
+    if (el && el.tagName==='IMG') { const ph=document.createElement('div'); ph.className='ctx-cov-ph'; ph.id='ctx-cov'; ph.textContent='☠'; el.replaceWith(ph); }
+  }
+  const existing = document.getElementById('btn-dl-album'); if (existing) existing.remove();
+  const existingBack = document.getElementById('btn-back-album'); if (existingBack) existingBack.remove();
+  if (scope.type === 'album') {
+    const ctxBtns = document.querySelector('.ctx-btns');
+    const backBtn = document.createElement('button'); backBtn.className='fbtn'; backBtn.id='btn-back-album'; backBtn.textContent='← назад';
+    backBtn.onclick = () => { if (scope._prevPid) selectScope('project', scope._prevPid, null, document.querySelector('#sb-main .sbi')); else { const firstSbi = document.querySelector('#sb-main .sbi'); selectScope('project', mainProj?.id, null, firstSbi); } };
+    ctxBtns.insertBefore(backBtn, ctxBtns.firstChild);
+    const btn = document.createElement('button'); btn.className='fbtn'; btn.id='btn-dl-album'; btn.textContent='⬇ СКАЧАТЬ АЛЬБОМ';
+    btn.onclick = () => downloadAlbum(scopeTracks, title);
+    ctxBtns.insertBefore(btn, backBtn.nextSibling);
+  }
+}
+
+// ── FILTERS ──
+function populateYears() {
+  const yrs = [...new Set(allTracks.map(t=>t.year).filter(Boolean))].sort((a,b)=>b-a);
+  const sel = document.getElementById('yr-sel');
+  sel.innerHTML = '<option value="">все годы</option>';
+  yrs.forEach(y => { const o=document.createElement('option'); o.value=y; o.textContent=y; sel.appendChild(o); });
+}
+
+function applyFilters() {
+  const rawQ = document.getElementById('srch').value;
+  const tr = s => s.toLowerCase().replace(/[_-]/g,' ').replace(/ё/g,'е')
+    .replace(/а/g,'a').replace(/б/g,'b').replace(/в/g,'v').replace(/г/g,'g').replace(/д/g,'d').replace(/е/g,'e')
+    .replace(/ж/g,'zh').replace(/з/g,'z').replace(/и/g,'i').replace(/й/g,'i').replace(/к/g,'k')
+    .replace(/л/g,'l').replace(/м/g,'m').replace(/н/g,'n').replace(/о/g,'o').replace(/п/g,'p').replace(/р/g,'r')
+    .replace(/с/g,'s').replace(/т/g,'t').replace(/у/g,'u').replace(/ф/g,'f').replace(/х/g,'h').replace(/ц/g,'ts')
+    .replace(/ч/g,'ch').replace(/ш/g,'sh').replace(/щ/g,'sh').replace(/ы/g,'y').replace(/э/g,'e')
+    .replace(/ю/g,'yu').replace(/я/g,'ya').replace(/\s+/g,' ').trim();
+  const q = tr(rawQ);
+  const yr = document.getElementById('yr-sel').value;
+  filteredTracks = scopeTracks.filter(t => {
+    if (yr && String(t.year) !== yr) return false;
+    if (q) { const hay = tr((t.title||'')+' '+(t.album||'')+' '+(t._pname||'')); if (!hay.includes(q)) return false; }
+    return true;
+  });
+  renderTracks(filteredTracks);
+  document.getElementById('rcnt').textContent = filteredTracks.length < scopeTracks.length ? filteredTracks.length + ' из ' + scopeTracks.length : scopeTracks.length + ' тр.';
+}
+
+// ── RENDER TRACKS ──
+function covHtml(cover, cls) {
+  if (cls === 'alb') return cover ? '<img src="'+cover+'" loading="lazy" alt="">' : '<div class="alb-cov-ph">☠</div>';
+  return cover ? '<img class="cov-img" src="'+cover+'" loading="lazy" alt="">' : '<div class="cov-ph">☠</div>';
+}
+function isMobile() { return window.innerWidth <= 760; }
+
+function renderTracks(tracks) {
+  const el = document.getElementById('track-list');
+  if (!tracks.length) { el.innerHTML = '<div class="empty"><span class="ebig">☠</span>ничего не найдено</div>'; return; }
+  if (isMobile()) { renderTracksMobile(tracks, el); } else { renderTracksDesktop(tracks, el); }
+}
+
+function renderTracksMobile(tracks, el) {
+  const list = document.createElement('div');
+  list.className = 'mob-track-list fi';
+  tracks.forEach((t, i) => {
+    const row = document.createElement('div');
+    row.className = 'mob-tr' + (queue[qIdx]===t ? ' now' : '');
+    row.dataset.i = i;
+    const cov = t.cover ? `<img class="cov-img" src="${t.cover}" loading="lazy" alt="">` : `<div class="cov-ph">☠</div>`;
+    const favOn = isFav(t);
+    row.innerHTML = `
+      <div class="mob-cov">${cov}</div>
+      <div class="mob-info">
+        <div class="mob-title">${esc(t.title||'без названия')}</div>
+        <div class="mob-sub">${esc(t.album||'—')} · ${t.year||'—'} · ${fmt(t.duration||0)}</div>
+      </div>
+      <div class="mob-fav"><span class="fav-btn${favOn?' fav-on':''}">${favOn?'★':'☆'}</span></div>`;
+    row.onclick = (e) => {
+      if (e.target.closest('.fav-btn')) { toggleFav(t, e.target.closest('.fav-btn')); return; }
+      if (queue[qIdx] === t && !aud.paused) return;
+      playTrack(filteredTracks, i);
+    };
+    list.appendChild(row);
+  });
+  el.innerHTML = '';
+  el.appendChild(list);
+}
+
+function renderTracksDesktop(tracks, el) {
+  const showProj = (scope.type === 'all' || scope.type === 'side-all');
+  const tbl = document.createElement('table');
+  tbl.className = 'ttbl fi';
+  tbl.innerHTML = `<thead><tr>
+    <th class="td-n">#</th><th class="td-cov"></th>
+    <th>Название</th><th>Альбом</th><th>Год</th>
+    ${showProj ? '<th>Проект</th>' : ''}
+    <th class="td-dur">—</th>
+    <th class="td-pl"></th>
+    <th class="td-fav"></th>
+  </tr></thead>`;
+
+  const tbody = document.createElement('tbody');
+  tracks.forEach((t, i) => {
+    const tr = document.createElement('tr');
+    tr.className = 'tr' + (queue[qIdx]===t ? ' now' : '');
+    tr.dataset.i = i;
+    const isStub = !t.url || t.url.startsWith('stub_');
+    tr.innerHTML = `
+      <td class="td-n"><span class="num-txt">${i+1}</span><span class="pi">▶</span></td>
+      <td class="td-cov">${covHtml(t.cover)}</td>
+      <td class="td-title">${esc(t.title||'без названия')}</td>
+      <td class="td-album">${esc(t.album||'—')}</td>
+      <td class="td-year">${t.year||'—'}</td>
+      ${showProj?'<td class="td-proj"><span class="ptag">'+esc(t._pname||'—')+'</span></td>':''}
+      <td class="td-dur"><span class="td-dur-inner">
+        <span>${fmt(t.duration||0)}</span>
+        ${!isStub ? `<span class="download-btn" data-url="${t.url}" title="Скачать"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3v10m0 0l4-4m-4 4l-4-4M5 17h14v4H5z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>` : ''}
+      </span></td>
+      <td class="td-pl"><button class="pl-add-btn" title="В плейлист">+</button></td>
+      <td class="td-fav"><span class="fav-btn${isFav(t) ? ' fav-on' : ''}" title="В избранное">${isFav(t) ? '★' : '☆'}</span></td>`;
+    tr.onclick = (e) => {
+      if (e.target.closest('.download-btn')) {
+        if (!isStub) {
+          e.stopPropagation();
+          const url = e.target.closest('.download-btn').dataset.url;
+          fetch(url).then(r=>r.blob()).then(blob=>{
+            const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+            a.download=url.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
+          });
+        }
+        return;
+      }
+      if (e.target.closest('.fav-btn')) { toggleFav(t, e.target.closest('.fav-btn')); return; }
+      if (e.target.closest('.pl-add-btn')) {
+        const existing = document.getElementById('pl-picker-popup');
+        if (existing) { existing.remove(); return; }
+        currentPickerTrack = t; showPlPicker(t, e.target.closest('.pl-add-btn')); return;
+      }
+      if (queue[qIdx] === t && !aud.paused) return;
+      playTrack(filteredTracks, i);
+    };
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  el.innerHTML = '';
+  el.appendChild(tbl);
+}
+
+// ── ALBUMS GRID ──
+function renderAlbums() {
+  const wrap = document.getElementById('albums-wrap');
+  const map = {};
+  allTracks.forEach(t => {
+    const key = (t._pid||'') + '::' + (t.album||'');
+    if (!map[key]) map[key] = { pid:t._pid, pname:t._pname, album:t.album||'без альбома', year:t.year, cover:t.cover, tracks:[] };
+    map[key].tracks.push(t);
+    if (t.cover && !map[key].cover) map[key].cover = t.cover;
+  });
+  const list = Object.values(map).sort((a,b)=>(b.year||0)-(a.year||0));
+  const grid = document.createElement('div');
+  grid.className = 'albums-grid fi';
+  list.forEach(alb => {
+    const card = document.createElement('div');
+    card.className = 'alb-card';
+    card.innerHTML = `
+      <div class="alb-cov">${covHtml(alb.cover,'alb')}</div>
+      <div class="alb-info"><div class="alb-title">${esc(alb.album)}</div><div class="alb-meta">${alb.year||'—'} · ${alb.tracks.length} тр. · ${esc(alb.pname)}</div></div>`;
+    card.onclick = () => {
+      const items = document.querySelectorAll('.sbi.indent');
+      let found = null;
+      items.forEach(x => { if (x.querySelector('.lbl')?.textContent === alb.album) found = x; });
+      selectScope('album', alb.pid, alb.album, found);
+    };
+    grid.appendChild(card);
+  });
+  wrap.innerHTML = '';
+  wrap.appendChild(grid);
+}
+
+// ── ABOUT ──
+function renderAbout() {
+  const a = DATA.about || {};
+  if (a.text) document.getElementById('about-body').innerHTML = a.text;
+  const ph = document.getElementById('about-photos');
+  if (a.photos?.length) {
+    const existing = ph.querySelector('.social-links');
+    ph.innerHTML = '';
+    a.photos.forEach(url => { const img=document.createElement('img'); img.src=url; img.alt='mc shkaff'; ph.appendChild(img); });
+    if (existing) ph.appendChild(existing);
+  }
+  const albums = new Set(allTracks.map(t=>t.album).filter(Boolean)).size;
+  const yrs = allTracks.map(t=>t.year).filter(Boolean);
+  document.getElementById('s-tr').textContent = allTracks.length;
+  document.getElementById('s-al').textContent = albums;
+}
+
+// ── PLAYBACK ──
+function playTrack(q, idx) {
+  queue = q; qIdx = idx;
+  const t = queue[qIdx]; if (!t) return;
+  aud.src = t.url;
+  if (t.url && !t.url.startsWith('stub_')) aud.play();
+  document.getElementById('now-title').textContent = t.title||'без названия';
+  document.getElementById('now-meta').textContent = [t.album,t.year,t._pname].filter(Boolean).join(' · ');
+  const c = document.getElementById('now-cov');
+  if (t.cover) { const img=document.createElement('img'); img.className='now-cov'; img.id='now-cov'; img.src=t.cover; c.replaceWith(img); }
+  else if (c.tagName==='IMG') { const ph=document.createElement('div'); ph.className='now-cov-ph'; ph.id='now-cov'; ph.textContent='☠'; c.replaceWith(ph); }
+  markNow(); updatePlayerFav();
+  document.querySelectorAll('.player-disabled').forEach(b => b.classList.remove('player-disabled'));
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title||'без названия', artist: t._pname||'MC Shkaff', album: t.album||'', artwork: t.cover ? [{src:t.cover,sizes:'512x512',type:'image/jpeg'}] : [] });
+    navigator.mediaSession.setActionHandler('previoustrack', () => { if (aud.currentTime>3){aud.currentTime=0;return;} qIdx=(qIdx-1+queue.length)%queue.length; playTrack(queue,qIdx); });
+    navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack());
+  }
+}
+
+function updatePlayerFav() {
+  const btn = document.getElementById('btn-fav'); if (!btn) return;
+  const t = queue[qIdx];
+  const icoOff = document.getElementById('ico-fav-off'); const icoOn = document.getElementById('ico-fav-on');
+  if (!t) { icoOff.style.display=''; icoOn.style.display='none'; btn.classList.remove('fav-on'); return; }
+  const on = favSet.has(favId(t));
+  icoOff.style.display = on ? 'none' : ''; icoOn.style.display = on ? '' : 'none';
+  btn.classList.toggle('fav-on', on);
+}
+
+document.getElementById('btn-fav').onclick = () => {
+  const t = queue[qIdx]; if (!t) return;
+  const id = favId(t);
+  if (favSet.has(id)) { favSet.delete(id); } else { favSet.add(id); }
+  saveFavs();
+  updatePlayerFav();
+  renderTracks(filteredTracks);
+};
+
+function markNow() {
+  document.querySelectorAll('.tr').forEach(r => r.classList.toggle('now', filteredTracks[+r.dataset.i]===queue[qIdx]));
+  document.querySelector('.tr.now')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function nextTrack() {
+  if (!queue.length) return;
+  if (isRepeat) { aud.currentTime=0; aud.play(); return; }
+  qIdx = isShuffle ? Math.floor(Math.random()*queue.length) : (qIdx+1)%queue.length;
+  playTrack(queue, qIdx);
+}
+function playAll() { if (filteredTracks.length) playTrack(filteredTracks, 0); }
+function shuffleAll() {
+  if (!filteredTracks.length) return;
+  const sh = [...filteredTracks].sort(()=>Math.random()-.5);
+  isShuffle = true; document.getElementById('btn-shuf').classList.add('on');
+  playTrack(sh, 0);
+}
+
+document.getElementById('btn-play').onclick = () => { if(!aud.src) return; aud.paused?aud.play():aud.pause(); };
+document.getElementById('btn-prev').onclick = () => { if(!queue.length)return; if(aud.currentTime>3){aud.currentTime=0;return;} qIdx=(qIdx-1+queue.length)%queue.length; playTrack(queue,qIdx); };
+document.getElementById('btn-next').onclick = nextTrack;
+document.getElementById('btn-shuf').onclick = function(){ isShuffle=!isShuffle; this.classList.toggle('on',isShuffle); };
+document.getElementById('btn-rep').onclick = function(){ isRepeat=!isRepeat; this.classList.toggle('on',isRepeat); };
+document.getElementById('btn-pl-add').onclick = () => {
+  const t = queue[qIdx]; if (!t) return;
+  currentPickerTrack = t; showPlPicker(t, document.getElementById('btn-pl-add'));
+};
+
+aud.onended = nextTrack;
+aud.onplay = () => { document.getElementById('ico-play').style.display='none'; document.getElementById('ico-pause').style.display=''; };
+aud.onpause = () => { document.getElementById('ico-play').style.display=''; document.getElementById('ico-pause').style.display='none'; };
+aud.ontimeupdate = () => {
+  if (!aud.duration) return;
+  document.getElementById('prog-fill').style.width = (aud.currentTime/aud.duration*100)+'%';
+  document.getElementById('t-cur').textContent = fmt(aud.currentTime);
+};
+aud.onloadedmetadata = () => document.getElementById('t-tot').textContent = fmt(aud.duration);
+document.getElementById('prog-bar').onclick = e => {
+  if (!aud.duration) return;
+  const r=e.currentTarget.getBoundingClientRect();
+  aud.currentTime = ((e.clientX-r.left)/r.width)*aud.duration;
+};
+const volEl = document.getElementById('vol');
+aud.volume = parseFloat(volEl.value);
+volEl.oninput = () => aud.volume = parseFloat(volEl.value);
+document.getElementById('vol-ico').onclick = () => { aud.muted=!aud.muted; document.getElementById('ico-vol-on').style.display=aud.muted?'none':''; document.getElementById('ico-vol-off').style.display=aud.muted?'':'none'; };
+
+// ── VIEWS ──
+function showConfirm(msg, onYes, title, yesLabel, noLabel) {
+  const modal = document.getElementById('confirm-modal');
+  document.getElementById('confirm-title').textContent = title || 'Подтверждение';
+  document.getElementById('confirm-msg').textContent = msg;
+  const yes = document.getElementById('confirm-yes'); const no = document.getElementById('confirm-no');
+  yes.textContent = yesLabel || 'УДАЛИТЬ'; no.textContent = noLabel || 'ОСТАВИТЬ';
+  modal.classList.add('open');
+  const close = () => modal.classList.remove('open');
+  yes.onclick = () => { close(); onYes(); }; no.onclick = close;
+  modal.onclick = (e) => { if (e.target === modal) close(); };
+}
+
+function activateView(name) {
+  document.querySelectorAll('.tnb').forEach(b => b.classList.toggle('active', b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id==='view-'+name));
+  document.querySelector('.content').scrollTop = 0;
+  window.scrollTo(0, 0);
+  if (window.innerWidth <= 760) closeMobileSidebar();
+}
+
+function renderPlListView() {
+  document.getElementById('pl-ctx-title').textContent = 'Плейлисты';
+  document.getElementById('pl-ctx-meta').textContent = playlists.length + ' плейлистов';
+  document.getElementById('pl-ctx-btns').innerHTML = '<button class="fbtn" onclick="openPlModal()">+ новый плейлист</button>';
+  const el = document.getElementById('pl-track-list');
+  if (!playlists.length) {
+    el.innerHTML = '<div class="empty"><span class="ebig">◈</span>нет плейлистов<br><span style="font-size:11px;color:var(--text-dim)">создай первый через кнопку выше</span></div>';
+    return;
+  }
+  const list = document.createElement('div'); list.className = 'pl-full-list fi';
+  playlists.forEach(pl => {
+    const tracks = pl.urls.map(url => allTracks.find(t => t.url === url)).filter(Boolean);
+    const item = document.createElement('div'); item.className = 'pl-full-item sbi';
+    const cover = tracks.find(t => t.cover)?.cover;
+    const covEl = cover
+      ? '<img src="'+cover+'" style="width:32px;height:32px;object-fit:cover;border:1px solid var(--border2);flex-shrink:0">'
+      : '<div style="width:32px;height:32px;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--accent);flex-shrink:0">◈</div>';
+    item.innerHTML = covEl + '<span class="lbl" style="font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(pl.name)+'</span>';
+    const delBtn = document.createElement('button');
+    delBtn.className = 'pl-del-btn';
+    delBtn.title = 'Удалить плейлист';
+    delBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    delBtn.onclick = (e) => { e.stopPropagation(); showConfirm('Удалить плейлист «'+pl.name+'»?', () => { deletePlaylist(pl.id); renderPlListView(); }, 'Удаление плейлиста'); };
+    item.appendChild(delBtn);
+    item.onclick = () => openPlaylist(pl.id);
+    list.appendChild(item);
+  });
+  el.innerHTML = ''; el.appendChild(list);
+}
+document.querySelectorAll('.tnb').forEach(b => b.onclick = () => activateView(b.dataset.view));
+
+// ── MOBILE SIDEBAR ──
+let _scrollY = 0;
+function preventScroll(e) {
+  if (!e.target.closest('.sidebar')) e.preventDefault();
+}
+function preventWheel(e) {
+  if (!e.target.closest('.sidebar')) e.preventDefault();
+}
+function toggleMobileSidebar() {
+  const sidebar = document.querySelector('.sidebar'); const overlay = document.getElementById('sidebar-overlay'); const btn = document.getElementById('btn-hamburger');
+  const isOpen = sidebar.classList.contains('mobile-open');
+  sidebar.classList.toggle('mobile-open', !isOpen); overlay.classList.toggle('open', !isOpen); btn.classList.toggle('open', !isOpen);
+  if (!isOpen) {
+    _scrollY = window.scrollY;
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${_scrollY}px`;
+    document.body.style.width = '100%';
+    document.addEventListener('touchmove', preventScroll, { passive: false });
+    document.addEventListener('wheel', preventWheel, { passive: false });
+  } else {
+    document.body.style.overflow = '';
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    window.scrollTo(0, _scrollY);
+    document.removeEventListener('touchmove', preventScroll);
+    document.removeEventListener('wheel', preventWheel);
+  }
+}
+function closeMobileSidebar() {
+  document.querySelector('.sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+  document.getElementById('btn-hamburger').classList.remove('open');
+  document.body.style.overflow = '';
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.width = '';
+  window.scrollTo(0, _scrollY);
+  document.removeEventListener('touchmove', preventScroll);
+  document.removeEventListener('wheel', preventWheel);
+}
+// Prevent sidebar overscroll/drag beyond edges
+document.querySelector('.sidebar').addEventListener('touchmove', function(e) {
+  const el = this;
+  const atTop = el.scrollTop <= 0;
+  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight;
+  const touch = e.touches[0];
+  if (!this._lastY) this._lastY = touch.clientY;
+  const goingUp = touch.clientY > this._lastY;
+  const goingDown = touch.clientY < this._lastY;
+  this._lastY = touch.clientY;
+  if ((atTop && goingUp) || (atBottom && goingDown)) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+// Close sidebar when clicking the overlay but not the sidebar itself
+document.getElementById('sidebar-overlay').addEventListener('click', function(e) {
+  if (!e.target.closest('.sidebar')) closeMobileSidebar();
+});
+document.addEventListener('click', e => { if (window.innerWidth <= 760 && e.target.closest('.sbi, .proj-row')) setTimeout(closeMobileSidebar, 150); });
+
+document.getElementById('srch').oninput = applyFilters;
+document.getElementById('yr-sel').onchange = applyFilters;
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName==='INPUT') return;
+  if (e.code==='Space'){e.preventDefault();document.getElementById('btn-play').click();}
+  if (e.code==='ArrowRight') aud.currentTime+=10;
+  if (e.code==='ArrowLeft') aud.currentTime-=10;
+  if (e.code==='ArrowUp'){aud.volume=Math.min(1,aud.volume+0.1);volEl.value=aud.volume;}
+  if (e.code==='ArrowDown'){aud.volume=Math.max(0,aud.volume-0.1);volEl.value=aud.volume;}
+  if (e.code==='KeyN') nextTrack();
+  if (e.code==='KeyP') document.getElementById('btn-prev').click();
+});
+
+// ── UTILS ──
+function fmt(s){ if(!s||isNaN(s))return'0:00'; return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function downloadAlbum(tracks, albumName) {
+  for (let i = 0; i < tracks.length; i++) {
+    const t = tracks[i]; if (!t.url) continue;
+    await fetch(t.url).then(r=>r.blob()).then(blob => {
+      const a=document.createElement('a'); a.href=window.URL.createObjectURL(blob);
+      a.download=(i+1)+'. '+(t.title||'track')+'.'+t.url.split('.').pop();
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+}
+
+// ── FAVORITES ──
+const FAV_KEY = 'shkaff_favs';
+let favSet = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+function favId(t) { return t.url; }
+function isFav(t) { return favSet.has(favId(t)); }
+function saveFavs() { localStorage.setItem(FAV_KEY, JSON.stringify([...favSet])); document.getElementById('cnt-fav').textContent = favSet.size || '0'; }
+function toggleFav(t, btn) {
+  const id = favId(t);
+  if (favSet.has(id)) {
+    favSet.delete(id);
+    btn.classList.remove('fav-on');
+    btn.textContent = '☆';
+    if (scope.type === 'favorites') applyFilters();
+  } else {
+    favSet.add(id);
+    btn.classList.add('fav-on');
+    btn.textContent = '★';
+  }
+  saveFavs();
+  updatePlayerFav();
+}
+function selectFavorites(el) {
+  resetFilters(); scope = { type: 'favorites' }; deactivateAll(); el.classList.add('active');
+  scopeTracks = allTracks.filter(t => favSet.has(favId(t)));
+  setCtxBar('☠ Избранное', scopeTracks.length, null);
+  applyFilters(); activateView('tracks');
+}
+
+// ── PLAYLISTS ──
+const PL_KEY = 'shkaff_playlists';
+let playlists = JSON.parse(localStorage.getItem(PL_KEY) || '[]');
+
+function savePlaylists() { localStorage.setItem(PL_KEY, JSON.stringify(playlists)); renderSbPlaylists(); }
+
+function updatePlCreateBtn() {
+  const btn = document.getElementById('btn-pl-create'); const val = document.getElementById('pl-name-input').value.trim();
+  if (val) { btn.style.opacity='1'; btn.style.pointerEvents=''; btn.style.borderColor='var(--accent)'; btn.style.color='var(--accent)'; }
+  else { btn.style.opacity='0.35'; btn.style.pointerEvents='none'; btn.style.borderColor=''; btn.style.color=''; }
+}
+
+function createPlaylist() {
+  const inp = document.getElementById('pl-name-input'); const name = inp.value.trim(); if (!name) { inp.focus(); return; }
+  const pl = { id: Date.now().toString(36), name, urls: [] }; playlists.push(pl); savePlaylists();
+  inp.value = ''; updatePlCreateBtn(); renderPlModalList();
+  if (scope.type === 'pl-list') renderPlListView();
+}
+
+function deletePlaylist(id) {
+  playlists = playlists.filter(p => p.id !== id); savePlaylists(); renderPlModalList();
+  if (scope.type === 'playlist' && scope.plId === id) { scope = { type: 'pl-list' }; renderPlListView(); return; }
+}
+
+function addToPlaylist(id, track) {
+  const pl = playlists.find(p => p.id === id); if (!pl || pl.urls.includes(track.url)) return;
+  pl.urls.push(track.url); savePlaylists();
+  if (scope.type === 'playlist' && scope.plId === id) { openPlaylist(id); }
+}
+
+function removeFromPlaylist(id, url, skipConfirm) {
+  const pl = playlists.find(p => p.id === id); if (!pl) return;
+  const doRemove = () => { pl.urls = pl.urls.filter(u => u !== url); savePlaylists(); if (scope.type==='playlist'&&scope.plId===id) openPlaylist(id); };
+  if (skipConfirm) doRemove();
+  else showConfirm('Убрать трек из плейлиста?', doRemove, 'Удаление из плейлиста', 'УБРАТЬ', 'ОСТАВИТЬ');
+}
+
+function openPlaylist(id) {
+  const pl = playlists.find(p => p.id === id);
+  if (!pl) { renderPlListView(); activateView('playlists'); return; }
+  scope = { type: 'playlist', plId: id };
+  deactivateAll();
+  document.querySelectorAll('.sb-pl-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.plId === id);
+  });
+
+  const tracks = pl.urls.map(url => allTracks.find(t => t.url === url)).filter(Boolean);
+  scopeTracks = tracks;
+  filteredTracks = tracks;
+
+  document.getElementById('pl-ctx-title').textContent = pl.name;
+  document.getElementById('pl-ctx-meta').textContent = tracks.length + ' треков';
+
+  const btns = document.getElementById('pl-ctx-btns');
+  btns.innerHTML = '';
+  // Back
+  const bk = document.createElement('button');
+  bk.className = 'fbtn'; bk.textContent = '← назад';
+  bk.onclick = () => { scope={type:'pl-list'}; renderPlListView(); activateView('playlists'); };
+  btns.appendChild(bk);
+  // Play all
+  const pb = document.createElement('button');
+  pb.className = 'fbtn'; pb.textContent = '▶ PLAY ALL';
+  pb.onclick = () => { if (tracks.length) playTrack(tracks, 0); };
+  btns.appendChild(pb);
+  // Shuffle
+  const shb = document.createElement('button');
+  shb.className = 'fbtn'; shb.textContent = '⇄ SHUFFLE';
+  shb.onclick = () => {
+    if (!tracks.length) return;
+    const shuffled = [...tracks].sort(() => Math.random() - 0.5);
+    playTrack(shuffled, 0);
+  };
+  btns.appendChild(shb);
+  // Share
+  const sb = document.createElement('button');
+  sb.className = 'pl-share-btn'; sb.textContent = '⇪ ССЫЛКА';
+  sb.onclick = () => sharePl(pl, sb);
+  btns.appendChild(sb);
+  addAddButton(btns, pl);
+
+  renderPlTracks(pl, tracks);
+  activateView('playlists');
+}
+
+function addAddButton(btns, pl) {
+  const isSaved = playlists.some(p => p.id === pl.id);
+  const ab = document.createElement('button');
+  ab.className = 'fbtn pl-add-save-btn';
+  if (isSaved) {
+    ab.textContent = '✓ В МОИХ';
+    ab.style.borderColor = '#444';
+    ab.style.color = '#888';
+    ab.onclick = () => showConfirm(
+      'Удалить плейлист «' + pl.name + '» из своих?',
+      () => { deletePlaylist(pl.id); renderPlListView(); activateView('playlists'); },
+      'Удаление плейлиста'
+    );
+  } else {
+    ab.textContent = '+ ДОБАВИТЬ';
+    ab.onclick = () => {
+      const newPl = { id: Date.now().toString(36), name: pl.name, urls: pl.urls };
+      playlists.push(newPl);
+      savePlaylists();
+      openPlaylist(newPl.id);
+    };
+  }
+  btns.appendChild(ab);
+}
+
+function renderPlTracks(pl, tracks) {
+  const el = document.getElementById('pl-track-list');
+  if (!tracks.length) {
+    el.innerHTML = '<div class="empty"><span class="ebig">◈</span>плейлист пуст<br><span style="font-size:11px;color:var(--text-dim)">добавляй треки кнопкой + рядом с треком</span></div>';
+    return;
+  }
+  if (isMobile()) {
+    const list = document.createElement('div');
+    list.className = 'mob-track-list fi';
+    tracks.forEach((t, i) => {
+      const row = document.createElement('div');
+      row.className = 'mob-tr' + (queue[qIdx]===t ? ' now' : '');
+      const cov = t.cover ? '<img class="cov-img" src="' + t.cover + '" loading="lazy" alt="">' : '<div class="cov-ph">☠</div>';
+      const favOn = isFav(t);
+      row.innerHTML = '<div class="mob-cov">' + cov + '</div>'
+        + '<div class="mob-info"><div class="mob-title">' + esc(t.title||'без названия') + '</div>'
+        + '<div class="mob-sub">' + esc(t.album||'—') + ' · ' + (t.year||'—') + ' · ' + fmt(t.duration||0) + '</div></div>'
+        + '<div class="mob-fav" style="flex-direction:column;gap:4px">'
+        + '<span class="fav-btn' + (favOn?' fav-on':'') + '">' + (favOn?'★':'☆') + '</span>'
+        + '</div>';
+      const delBtn = document.createElement('button');
+      delBtn.className = 'pl-add-btn'; delBtn.style.cssText = 'opacity:0.5;font-size:10px;display:block'; delBtn.title = 'Убрать';
+      delBtn.textContent = '✕';
+      delBtn.onclick = (e) => { e.stopPropagation(); removeFromPlaylist(pl.id, t.url, true); };
+      row.querySelector('.mob-fav').appendChild(delBtn);
+      row.onclick = (e) => {
+        if (e.target.closest('.fav-btn')) { toggleFav(t, e.target.closest('.fav-btn')); return; }
+        if (e.target.closest('.pl-add-btn')) return;
+        if (queue[qIdx] === t && !aud.paused) return;
+        playTrack(tracks, i);
+      };
+      list.appendChild(row);
+    });
+    el.innerHTML = ''; el.appendChild(list);
+  } else {
+    const tbl = document.createElement('table');
+    tbl.className = 'ttbl fi';
+    tbl.innerHTML = '<thead><tr><th class="td-n">#</th><th class="td-cov"></th><th>Название</th><th>Альбом</th><th>Год</th><th class="td-dur">—</th><th class="td-fav"></th><th style="width:30px"></th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    tracks.forEach((t, i) => {
+      const tr = document.createElement('tr');
+      tr.className = 'tr' + (queue[qIdx]===t ? ' now' : '');
+      const favOn = isFav(t);
+      tr.innerHTML = '<td class="td-n"><span class="num-txt">' + (i+1) + '</span><span class="pi">▶</span></td>'
+        + '<td class="td-cov">' + covHtml(t.cover) + '</td>'
+        + '<td class="td-title">' + esc(t.title||'без названия') + '</td>'
+        + '<td class="td-album">' + esc(t.album||'—') + '</td>'
+        + '<td class="td-year">' + (t.year||'—') + '</td>'
+        + '<td class="td-dur">' + fmt(t.duration||0) + '</td>'
+        + '<td class="td-fav"><span class="fav-btn' + (favOn?' fav-on':'') + '">' + (favOn?'★':'☆') + '</span></td>'
+        + '<td></td>';
+      const delBtn = document.createElement('button');
+      delBtn.className = 'pl-add-btn'; delBtn.style.opacity = '0.6'; delBtn.title = 'Убрать';
+      delBtn.textContent = '✕';
+      delBtn.onclick = (e) => { e.stopPropagation(); removeFromPlaylist(pl.id, t.url, true); };
+      tr.querySelector('td:last-child').appendChild(delBtn);
+      tr.onclick = (e) => {
+        if (e.target.closest('.fav-btn')) { toggleFav(t, e.target.closest('.fav-btn')); return; }
+        if (e.target.closest('.pl-add-btn')) return;
+        if (queue[qIdx] === t && !aud.paused) return;
+        playTrack(tracks, i);
+      };
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    el.innerHTML = ''; el.appendChild(tbl);
+  }
+}
+
+const WORKER_URL = 'https://shkaff-pl.fseverpubg.workers.dev';
+
+async function sharePl(pl, btn) {
+  const orig = btn.textContent;
+  btn.textContent = '...';
+  btn.style.pointerEvents = 'none';
+  try {
+    const data = JSON.stringify({ name: pl.name, urls: pl.urls });
+    const res = await fetch(WORKER_URL + '/shorten', {
+      method: 'POST',
+      body: data,
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) throw new Error('worker http ' + res.status);
+    const { code } = await res.json();
+    const shortUrl = location.origin + location.pathname + '?pl=' + code;
+    await navigator.clipboard.writeText(shortUrl);
+    btn.textContent = '✓ СКОПИРОВАНО';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); btn.style.pointerEvents = ''; }, 2200);
+  } catch(e) {
+    console.error('[sharePl] worker error:', e.message, '| page origin:', location.origin);
+    // Fallback to base64
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({ name: pl.name, urls: pl.urls }))));
+    const fallbackUrl = location.origin + location.pathname + '?pl=' + encoded;
+    await navigator.clipboard.writeText(fallbackUrl);
+    btn.textContent = '✓ СКОПИРОВАНО';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); btn.style.pointerEvents = ''; }, 2500);
+  }
+}
+
+async function checkPlFromUrl() {
+  const p = new URLSearchParams(location.search);
+  const param = p.get('pl'); if (!param) return;
+
+  let data = null;
+
+  // Short code: 7 alphanumeric chars → fetch from Worker
+  if (/^[a-z0-9]{5,12}$/.test(param)) {
+    try {
+      const res = await fetch(WORKER_URL + '/pl/' + param);
+      if (res.ok) {
+        data = await res.json();
+      }
+    } catch(e) {}
+  }
+
+  // Fallback: try legacy base64
+  if (!data) {
+    try {
+      data = JSON.parse(decodeURIComponent(escape(atob(param))));
+    } catch(e) {}
+  }
+
+  if (!data || !data.name || !Array.isArray(data.urls)) return;
+
+  // Clean URL
+  history.replaceState({}, '', location.pathname);
+
+  // Create a temporary playlist object to preview it
+  const tempPl = { id: '__incoming__', name: data.name, urls: data.urls };
+
+  // Show the modal centered, green "add" button, open playlist immediately for preview
+  const modal = document.getElementById('confirm-modal');
+  document.getElementById('confirm-title').textContent = 'Входящий плейлист';
+  document.getElementById('confirm-msg').textContent = '«' + data.name + '» — ' + data.urls.length + ' треков. Добавить в плейлисты?';
+  const yes = document.getElementById('confirm-yes');
+  const no = document.getElementById('confirm-no');
+  yes.textContent = 'ДОБАВИТЬ';
+  no.textContent = 'ОТКАЗАТЬСЯ';
+  yes.classList.add('green');
+  modal.classList.add('open');
+  const close = () => { modal.classList.remove('open'); yes.classList.remove('green'); };
+  yes.onclick = () => { close(); importSharedPl(data); };
+  no.onclick = close;
+  modal.onclick = (e) => { if (e.target === modal) close(); };
+}
+
+function importSharedPl(data) {
+  const pl = { id: Date.now().toString(36), name: data.name, urls: data.urls };
+  playlists.push(pl); savePlaylists(); openPlaylist(pl.id);
+}
+
+function renderSbPlaylists() {
+  const el = document.getElementById('sb-playlists');
+  if (!el) return;
+  el.innerHTML = '';
+  if (!playlists.length) {
+    el.innerHTML = '<div style="padding:8px 18px;font-size:10px;color:var(--text-dim)">нет плейлистов</div>';
+    return;
+  }
+  playlists.forEach(pl => {
+    const tracks = pl.urls.map(url => allTracks.find(t => t.url === url)).filter(Boolean);
+    const item = document.createElement('div');
+    item.className = 'sbi sb-pl-item';
+    item.dataset.plId = pl.id;
+    item.innerHTML = `<span class="lbl">◈ ${esc(pl.name)}</span><span class="cnt">${tracks.length}</span>`;
+    item.onclick = () => openPlaylist(pl.id);
+    el.appendChild(item);
+  });
+}
+
+function openPlModal() { renderPlModalList(); document.getElementById('pl-modal').classList.add('open'); setTimeout(()=>document.getElementById('pl-name-input').focus(), 50); }
+function closePlModal() { document.getElementById('pl-modal').classList.remove('open'); }
+document.getElementById('pl-modal').addEventListener('click', e => { if (e.target===document.getElementById('pl-modal')) closePlModal(); });
+document.getElementById('pl-name-input').addEventListener('keydown', e => { if (e.key==='Enter') createPlaylist(); });
+
+function renderPlModalList() {
+  const el = document.getElementById('pl-modal-list');
+  if (!playlists.length) { el.innerHTML='<div class="pl-empty">Плейлистов пока нет.<br>Создай первый!</div>'; return; }
+  el.innerHTML='';
+  playlists.forEach(pl => {
+    const tracks = pl.urls.map(url => allTracks.find(t => t.url === url)).filter(Boolean);
+    const item=document.createElement('div'); item.className='pl-item';
+    item.innerHTML='<span class="pl-item-name">◈ '+esc(pl.name)+'</span><span class="pl-item-cnt">'+tracks.length+' тр.</span>';
+    const delBtn=document.createElement('button'); delBtn.className='pl-item-del'; delBtn.title='Удалить'; delBtn.textContent='✕';
+    delBtn.onclick=(e)=>{e.stopPropagation();deletePlaylist(pl.id);}; item.appendChild(delBtn);
+    item.onclick=()=>{closePlModal();openPlaylist(pl.id);}; el.appendChild(item);
+  });
+}
+
+let currentPickerTrack = null;
+
+function showPlPicker(track, anchorEl) {
+  if (!playlists.length) { openPlModal(); return; }
+  document.getElementById('pl-picker-popup')?.remove();
+  const popup=document.createElement('div'); popup.id='pl-picker-popup';
+  popup.style.cssText='position:fixed;background:var(--bg2);border:1px solid var(--border2);z-index:2500;min-width:220px;box-shadow:0 4px 30px rgba(0,0,0,0.7);';
+  const header=document.createElement('div');
+  header.style.cssText='padding:8px 12px;font-family:Tektur,sans-serif;font-size:8px;letter-spacing:2px;color:var(--text-dim);border-bottom:1px solid var(--border2);text-transform:uppercase';
+  header.textContent='Добавить в плейлист'; popup.appendChild(header);
+  playlists.forEach(pl => {
+    const inPl=pl.urls.includes(track.url);
+    const item=document.createElement('div'); item.className='sbi';
+    item.style.cssText='padding:9px 12px;display:flex;align-items:center;gap:8px;'+(inPl?'color:#cc4050;':'');
+    item.innerHTML=(inPl?'<span style="font-size:11px;flex-shrink:0">✓</span>':'<span style="font-size:11px;flex-shrink:0;opacity:0"> </span>')+'<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(pl.name)+'</span>';
+    item.onclick=()=>{
+      if(inPl){removeFromPlaylist(pl.id,track.url,true);popup.remove();showToast('Удалено из «'+pl.name+'»');}
+      else{addToPlaylist(pl.id,track);popup.remove();showToast('Добавлено в «'+pl.name+'»');}
+    }; popup.appendChild(item);
+  });
+  const newBtn=document.createElement('div'); newBtn.className='sbi';
+  newBtn.style.cssText='padding:9px 12px;color:var(--accent);border-top:1px solid var(--border2)';
+  newBtn.textContent='+ новый плейлист'; newBtn.onclick=()=>{openPlModal();popup.remove();}; popup.appendChild(newBtn);
+  const r=anchorEl.getBoundingClientRect();
+  popup.style.top=Math.min(r.bottom+4,window.innerHeight-200)+'px';
+  popup.style.left=Math.max(4,Math.min(r.left,window.innerWidth-230))+'px';
+  document.body.appendChild(popup);
+  setTimeout(()=>document.addEventListener('click',function h(e){
+    if(!popup.contains(e.target)){popup.style.transition='opacity 0.15s';popup.style.opacity='0';setTimeout(()=>{popup.remove();document.removeEventListener('click',h);},150);}
+  }),10);
+}
+
+function showToast(msg) {
+  document.querySelectorAll('.pl-toast').forEach(t=>t.remove());
+  const toast=document.createElement('div'); toast.className='pl-toast';
+  toast.textContent=msg;
+  toast.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:10%;background:var(--bg2);border:1px solid var(--border2);color:#e0c0c4;padding:12px 22px;font-family:Tektur,sans-serif;font-size:11px;letter-spacing:2px;z-index:5000;white-space:nowrap;box-shadow:0 4px 30px rgba(0,0,0,0.7);opacity:0;transition:opacity 0.2s;text-transform:uppercase;';
+  document.body.appendChild(toast);
+  requestAnimationFrame(()=>{toast.style.opacity='1';});
+  setTimeout(()=>{toast.style.opacity='0';setTimeout(()=>toast.remove(),200);},1800);
+}
+
+// download handled via event delegation
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.download-btn');
+  if (!btn) return;
+  e.stopPropagation();
+  const url = btn.dataset.url;
+  fetch(url)
+    .then(res => res.blob())
+    .then(blob => {
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = url.split('/').pop();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    });
+});
+
+load();
+</script>
+</body>
+</html>
